@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "title": "Buy Milk",
+    "description": "Don't forget to buy milk on the way home from work",
+    "status": "To Do",
+    "priority": "Low"
+  },
+  {
+    "id": 2,
+    "title": "Finish Project",
+    "description": "Meet the deadline for this project by the end of the week",
+    "status": "In Progress",
+    "priority": "High"
+  },
+  {
+    "id": 3,
+    "title": "Clean Room",
+    "description": "Don't forget to clean your room before leaving for work tomorrow",
+    "status": "To Do",
+    "priority": "Low"
+  },
+  {
+    "id": 4,
+    "title": "Call Mom",
+    "description": "Call your mom and catch up The Update",
+    "status": "To Do",
+    "priority": "Medium"
+  }
+]

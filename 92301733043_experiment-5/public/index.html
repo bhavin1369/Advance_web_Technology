@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Full Stack Web App</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container">
+        <div class="navbar-content">
+          <a href="/" class="navbar-brand">📝 Blog App</a>
+          <ul class="navbar-nav">
+            <li><a href="/">Home</a></li>
+            <li id="nav-posts"><a href="/">Posts</a></li>
+            <li id="nav-create" style="display: none"><a href="/create.html">Create Post</a></li>
+            <li id="nav-profile" style="display: none"><a href="/profile.html">Profile</a></li>
+          </ul>
+          <div class="navbar-right">
+            <button id="login-btn" class="btn btn-primary" onclick="showLoginModal()">Login</button>
+            <button id="logout-btn" class="btn btn-error" onclick="logoutUser()" style="display: none">Logout</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <h1>Welcome to Our Blog</h1>
+        <p>Share your thoughts with the world</p>
+        <button id="hero-create-btn" class="btn btn-secondary" onclick="goToCreate()" style="display: none">Create Your First Post</button>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+      <!-- Posts Section -->
+      <section style="margin-top: 3rem">
+        <h2>Latest Posts</h2>
+
+        <!-- Loading indicator -->
+        <div id="loading" class="flex justify-center align-center">
+          <div class="spinner"></div>
+        </div>
+
+        <!-- Posts container -->
+        <div id="posts-container"></div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination"></div>
+
+        <!-- Empty state -->
+        <div id="empty-state" style="display: none; text-align: center; padding: 2rem">
+          <p style="font-size: 1.1rem">No posts yet. Be the first to share!</p>
+          <button class="btn btn-primary" onclick="goToCreate()" style="display: none" id="create-first-btn">Create Post</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="login-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center">
+      <div class="card" style="max-width: 400px; width: 90%">
+        <div class="card-header">
+          <h3>Login or Register</h3>
+        </div>
+        <div class="card-body">
+          <form id="auth-form" onsubmit="handleAuth(event)">
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" id="auth-name" class="form-control" placeholder="Full name" />
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="auth-email" class="form-control" required placeholder="your@email.com" />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input type="password" id="auth-password" class="form-control" required placeholder="••••••" />
+            </div>
+            <div class="form-group text-center">
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                <span id="auth-submit-text">Login</span>
+              </button>
+            </div>
+            <div class="text-center">
+              <small id="auth-toggle-text">Don't have an account? <a href="#" onclick="toggleAuthMode()">Register</a></small>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/utils.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/postManager.js"></script>
+    <script>
+      let isLoginMode = true;
+
+      // Update UI based on auth state
+      authManager.subscribe((state) => {
+        updateNavigation(state.isAuthenticated, state.user);
+      });
+
+      function updateNavigation(isAuthenticated, user) {
+        const loginBtn = utils.id('login-btn');
+        const logoutBtn = utils.id('logout-btn');
+        const createBtn = utils.id('nav-create');
+        const profileBtn = utils.id('nav-profile');
+        const heroCreateBtn = utils.id('hero-create-btn');
+        const createFirstBtn = utils.id('create-first-btn');
+
+        if (isAuthenticated) {
+          utils.hide(loginBtn);
+          utils.show(logoutBtn);
+          utils.show(createBtn);
+          utils.show(profileBtn);
+          utils.show(heroCreateBtn);
+          utils.show(createFirstBtn);
+        } else {
+          utils.show(loginBtn);
+          utils.hide(logoutBtn);
+          utils.hide(createBtn);
+          utils.hide(profileBtn);
+          utils.hide(heroCreateBtn);
+          utils.hide(createFirstBtn);
+        }
+      }
+
+      function showLoginModal() {
+        utils.show(utils.id('login-modal'));
+      }
+
+      function hideLoginModal() {
+        utils.hide(utils.id('login-modal'));
+      }
+
+      function toggleAuthMode() {
+        isLoginMode = !isLoginMode;
+        const nameField = utils.id('auth-name');
+        const submitBtn = utils.id('auth-submit-text');
+        const toggleText = utils.id('auth-toggle-text');
+
+        if (isLoginMode) {
+          utils.hide(nameField.parentElement);
+          submitBtn.textContent = 'Login';
+          toggleText.innerHTML = "Don't have an account? <a href='#' onclick='toggleAuthMode()'>Register</a>";
+        } else {
+          utils.show(nameField.parentElement);
+          submitBtn.textContent = 'Register';
+          toggleText.innerHTML = 'Already have an account? <a href="#" onclick="toggleAuthMode()">Login</a>';
+        }
+      }
+
+      async function handleAuth(e) {
+        e.preventDefault();
+        const email = utils.val(utils.id('auth-email'));
+        const password = utils.val(utils.id('auth-password'));
+        const name = utils.val(utils.id('auth-name'));
+
+        try {
+          if (isLoginMode) {
+            await authManager.login(email, password);
+          } else {
+            if (!name) {
+              utils.toast('Please enter your name', 'error');
+              return;
+            }
+            await authManager.register(name, email, password);
+          }
+          utils.toast(`${isLoginMode ? 'Logged in' : 'Registered'} successfully!`, 'success');
+          hideLoginModal();
+          utils.id('auth-form').reset();
+        } catch (error) {
+          utils.toast(error.message, 'error');
+        }
+      }
+
+      async function logoutUser() {
+        await authManager.logout();
+        utils.toast('Logged out!', 'success');
+        loadPosts();
+      }
+
+      function goToCreate() {
+        if (!authManager.isAuthenticated) {
+          utils.toast('Please login first', 'info');
+          showLoginModal();
+          return;
+        }
+        window.location.href = '/create.html';
+      }
+
+      function renderPosts() {
+        const container = utils.id('posts-container');
+        const emptyState = utils.id('empty-state');
+
+        if (postManager.posts.length === 0) {
+          utils.clear(container);
+          utils.show(emptyState);
+          return;
+        }
+
+        utils.hide(emptyState);
+        utils.html(
+          container,
+          postManager.posts.map((post) => postManager.renderPostCard(post)).join('')
+        );
+      }
+
+      async function loadPosts(page = 1) {
+        try {
+          const response = await postManager.loadPosts(page);
+          renderPosts();
+
+          // Render pagination
+          const paginationContainer = utils.id('pagination');
+          let paginationHTML = '';
+
+          if (page > 1) {
+            paginationHTML += `<button onclick="loadPosts(${page - 1})">← Previous</button>`;
+          }
+
+          for (let i = 1; i <= response.pages; i++) {
+            if (i === page) {
+              paginationHTML += `<span class="active">${i}</span>`;
+            } else {
+              paginationHTML += `<button onclick="loadPosts(${i})">${i}</button>`;
+            }
+          }
+
+          if (page < response.pages) {
+            paginationHTML += `<button onclick="loadPosts(${page + 1})">Next →</button>`;
+          }
+
+          utils.html(paginationContainer, paginationHTML);
+        } catch (error) {
+          console.error('Error loading posts:', error);
+        }
+      }
+
+      // Load posts on page load
+      document.addEventListener('DOMContentLoaded', () => {
+        loadPosts();
+      });
+
+      // Close modal when clicking outside
+      utils.id('login-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'login-modal') {
+          hideLoginModal();
+        }
+      });
+    </script>
+  </body>
+</html>

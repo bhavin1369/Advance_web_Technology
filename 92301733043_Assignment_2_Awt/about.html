@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Nexus | Future of Tech</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --accent-primary: #00d2ff;
+            --accent-secondary: #3a7bd5;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            border-bottom: 2px solid var(--accent-primary);
+            padding-bottom: 5px;
+        }
+
+        main {
+            padding: 6rem 5%;
+            flex-grow: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 6rem;
+        }
+
+        .hero-section h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .hero-section p {
+            font-size: 1.25rem;
+            color: var(--text-dim);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-bottom: 6rem;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 450px;
+            background: url('/office.png') center/cover no-repeat;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .content p {
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .team-section {
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin-top: 3.5rem;
+        }
+
+        .team-member {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .team-member:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0, 210, 255, 0.15);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: rgba(0, 210, 255, 0.1);
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover .avatar {
+            background: var(--accent-primary);
+            color: #fff;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        footer {
+            padding: 3rem 5%;
+            background: #000;
+            text-align: center;
+            color: var(--text-dim);
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 { font-size: 2.5rem; }
+            .grid-layout { grid-template-columns: 1fr; gap: 2rem; }
+            .image-placeholder { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">NEXUS.CORE</div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/about" class="active">About Us</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero-section">
+            <h1>We are building the infrastructure of tomorrow.</h1>
+            <p>Nexus Core is a pioneer in distributed computing and localized cloud infrastructure, empowering developers since 2022.</p>
+        </section>
+
+        <div class="grid-layout">
+            <div class="image-placeholder"></div>
+            <div class="content">
+                <h2>Our Mission</h2>
+                <p>To democratize access to high-performance computing through intelligent orchestration and sustainable infrastructure design.</p>
+                <p>We believe that the future of the internet is decentralized, fast, and accessible to everyone regardless of their geographical location.</p>
+            </div>
+        </div>
+
+        <section class="team-section">
+            <h2>Our Leadership</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="avatar">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-briefcase"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                    </div>
+                    <h3>Alex Rivera</h3>
+                    <p style="color: var(--accent-primary); font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">CEO & Founder</p>
+                    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem; line-height: 1.5;">Visionary leader driving the strategic evolution of the Nexus ecosystem.</p>
+                </div>
+                <div class="team-member">
+                    <div class="avatar">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-cpu"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="15" x2="23" y2="15"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="15" x2="4" y2="15"></line></svg>
+                    </div>
+                    <h3>Elena Chen</h3>
+                    <p style="color: var(--accent-primary); font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">CTO</p>
+                    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem; line-height: 1.5;">Architect of our high-performance distributed computing core.</p>
+                </div>
+                <div class="team-member">
+                    <div class="avatar">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-layers"><polyline points="12 2 2 7 12 12 22 7 12 2"></polyline><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    </div>
+                    <h3>Marcus Thorne</h3>
+                    <p style="color: var(--accent-primary); font-size: 0.9rem; margin-top: 0.5rem; font-weight: 600;">Design Lead</p>
+                    <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: 1rem; line-height: 1.5;">Ensuring seamless interaction across all platform touchpoints.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 Nexus Core Technologies. Built with Pure Node.js.
+    </footer>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+    "name": "taskflow-mvc-error-handling",
+    "version": "1.0.0",
+    "description": "React + Node.js Task Manager with MVC architecture and comprehensive error handling",
+    "scripts": {
+        "backend": "cd backend && npm run dev",
+        "frontend": "cd frontend && npm run dev",
+        "install-all": "cd backend && npm install && cd ../frontend && npm install"
+    },
+    "keywords": [
+        "react",
+        "nodejs",
+        "express",
+        "mvc",
+        "error-handling"
+    ],
+    "author": "",
+    "license": "ISC"
+}

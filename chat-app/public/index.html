@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chatty</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+
+  <!-- Join screen -->
+  <div id="join" class="min-h-screen flex items-center justify-center">
+    <div class="bg-slate-900 p-10 rounded-3xl w-full max-w-md">
+      <h1 class="text-5xl font-bold mb-8 text-center">Chatty</h1>
+      <input id="username" class="w-full bg-slate-800 px-6 py-5 rounded-2xl text-lg focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="Your name..." />
+      <button onclick="join()" class="mt-6 w-full bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-5 rounded-2xl text-lg transition">JOIN</button>
+    </div>
+  </div>
+
+  <!-- Chat screen -->
+  <div id="chat" class="hidden flex flex-col h-screen">
+    <header class="bg-slate-900 p-5 border-b border-slate-800">
+      <h2 class="text-2xl font-bold">Chatty</h2>
+      <div class="flex flex-col gap-3 mt-2 md:flex-row md:items-center md:justify-between">
+        <div id="me" class="text-yellow-400"></div>
+        <div class="flex items-center gap-3">
+          <label for="recipient" class="text-slate-300 text-sm">Send to</label>
+          <select id="recipient" class="bg-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500" onchange="onRecipientChange()">
+            <option value="all">Everyone (Global)</option>
+          </select>
+          <span id="mode" class="text-xs bg-slate-800 px-3 py-2 rounded-xl text-slate-300">Global</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="messages" class="flex-1 p-6 overflow-y-auto space-y-5"></div>
+
+    <div class="bg-slate-900 p-5 flex gap-4 border-t border-slate-800">
+      <input id="input" class="flex-1 bg-slate-800 px-6 py-4 rounded-2xl focus:outline-none" placeholder="Type message..." onkeypress="if(event.key==='Enter') send()" />
+      <button onclick="send()" class="bg-yellow-500 hover:bg-yellow-400 text-black px-8 rounded-2xl font-bold">Send</button>
+    </div>
+  </div>
+
+  <script>
+    let socket, username;
+    let mySocketId = null;
+    let selectedRecipient = 'all';
+
+    function join() {
+      username = document.getElementById('username').value.trim();
+      if (!username) return alert('Please enter name');
+
+      socket = io();
+      socket.on('connect', () => {
+        mySocketId = socket.id;
+      });
+      socket.emit('join', username);
+
+      document.getElementById('join').classList.add('hidden');
+      document.getElementById('chat').classList.remove('hidden');
+      document.getElementById('me').textContent = username;
+
+      socket.on('chat message', addMsg);
+      socket.on('private message', addPrivateMsg);
+      socket.on('users list', updateUsers);
+      socket.on('user joined', n => addSys(n + ' joined'));
+      socket.on('user left',   n => addSys(n + ' left'));
+    }
+
+    function send() {
+      const el = document.getElementById('input');
+      if (el.value.trim() && socket) {
+        if (selectedRecipient === 'all') {
+          socket.emit('chat message', el.value.trim());
+        } else {
+          socket.emit('private message', {
+            to: selectedRecipient,
+            message: el.value.trim()
+          });
+        }
+        el.value = '';
+      }
+    }
+
+    function onRecipientChange() {
+      const select = document.getElementById('recipient');
+      selectedRecipient = select.value;
+      const label = select.options[select.selectedIndex]?.text || 'Everyone (Global)';
+      document.getElementById('mode').textContent = selectedRecipient === 'all' ? 'Global' : `Private: ${label}`;
+    }
+
+    function updateUsers(list) {
+      const select = document.getElementById('recipient');
+      const previous = selectedRecipient;
+      const others = list.filter(user => user.id !== mySocketId);
+
+      select.innerHTML = '<option value="all">Everyone (Global)</option>';
+      for (const user of others) {
+        const option = document.createElement('option');
+        option.value = user.id;
+        option.textContent = user.name;
+        select.appendChild(option);
+      }
+
+      const stillExists = Array.from(select.options).some(option => option.value === previous);
+      selectedRecipient = stillExists ? previous : 'all';
+      select.value = selectedRecipient;
+      onRecipientChange();
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function addMsg({username: u, message: m, time: t}) {
+      const div = document.createElement('div');
+      div.className = `flex ${u === username ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `
+        <div class="${u === username ? 'bg-yellow-500 text-black' : 'bg-slate-800'} max-w-[75%] px-5 py-3 rounded-2xl">
+          <div class="text-xs opacity-70 mb-1">${escapeHtml(u)} • ${escapeHtml(t)}</div>
+          ${escapeHtml(m)}
+        </div>
+      `;
+      document.getElementById('messages').appendChild(div);
+      div.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function addPrivateMsg({ fromId, from, to, message, time }) {
+      const mine = fromId === mySocketId;
+      const div = document.createElement('div');
+      div.className = `flex ${mine ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `
+        <div class="${mine ? 'bg-fuchsia-500 text-black' : 'bg-fuchsia-900'} max-w-[75%] px-5 py-3 rounded-2xl">
+          <div class="text-xs opacity-80 mb-1">${mine ? `You → ${escapeHtml(to)}` : `${escapeHtml(from)} → You`} • ${escapeHtml(time)} • private</div>
+          ${escapeHtml(message)}
+        </div>
+      `;
+      document.getElementById('messages').appendChild(div);
+      div.scrollIntoView({behavior: 'smooth'});
+    }
+
+    function addSys(text) {
+      const div = document.createElement('div');
+      div.className = 'text-center text-slate-500 py-3 italic';
+      div.textContent = text;
+      document.getElementById('messages').appendChild(div);
+      div.scrollIntoView({behavior: 'smooth'});
+    }
+  </script>
+</body>
+</html>

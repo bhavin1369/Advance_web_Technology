@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Portal - Management</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📚 Student Portal</h1>
+        <p>Manage Your Student Database</p>
+    </div>
+
+    <div class="btn-group">
+        <a href="/add" class="button">+ Add New Student</a>
+    </div>
+
+    <% if (students.length === 0) { %>
+        <div class="empty-state">
+            <h2>No Students Yet</h2>
+            <p>Start by adding your first student to the system.</p>
+        </div>
+    <% } else { %>
+        <div class="student-grid">
+            <% students.forEach(student => { %>
+            <div class="student-card">
+                <div class="card-header"><%= student.stu_name %></div>
+                
+                <div class="card-field">
+                    <label>📍 Address:</label>
+                    <value><%= student.stu_addr %></value>
+                </div>
+                
+                <div class="card-actions">
+                    <a href="/edit/<%= student.stu_id %>" class="edit">✏️ Edit</a>
+                    <a href="/delete/<%= student.stu_id %>" class="delete">🗑️ Remove</a>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+</body>
+</html>

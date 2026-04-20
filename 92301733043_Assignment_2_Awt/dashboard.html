@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Premium Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --accent-primary: #833ab4;
+            --accent-secondary: #fd1d1d;
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            border-bottom: 2px solid var(--accent-primary);
+            padding-bottom: 5px;
+        }
+
+        /* Hero / Main Content */
+        main {
+            padding: 4rem 5%;
+            flex-grow: 1;
+        }
+
+        /* Hero Section */
+        .hero-banner {
+            height: 350px;
+            width: 100%;
+            border-radius: 24px;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 4rem;
+            background: url('/dashboard_hero.png') center/cover no-repeat;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .hero-banner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to right, rgba(5,5,5,0.9), transparent);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 500px;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #fff, #bbb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-primary);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(131, 58, 180, 0.1), transparent);
+            pointer-events: none;
+        }
+
+        .stat-label {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-trend {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .trend-up { color: #00ff88; }
+        .trend-down { color: #ff3366; }
+
+        /* Recent Activity / Chart Section */
+        .content-sections {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .section-box {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .section-box h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--glass-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: var(--accent-primary);
+        }
+
+        .activity-info h4 {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .activity-info p {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 5%;
+            background: #000;
+            text-align: center;
+            color: var(--text-dim);
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .content-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">NEXUS.CORE</div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/about">About Us</a>
+        </div>
+    </nav>
+
+    <main>
+        <section class="hero-banner">
+            <div class="hero-content">
+                <h1>Welcome back, Alex</h1>
+                <p>Your business overview for the last 30 days is ready. We've detected a 12% increase in user engagement since your last login.</p>
+            </div>
+        </section>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Revenue</span>
+                <span class="stat-value">$142,580</span>
+                <span class="stat-trend trend-up">↑ 12.5% vs last month</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Active Users</span>
+                <span class="stat-value">8,642</span>
+                <span class="stat-trend trend-up">↑ 5.2% vs last month</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Conversion Rate</span>
+                <span class="stat-value">3.42%</span>
+                <span class="stat-trend trend-down">↓ 1.1% vs last month</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">System Health</span>
+                <span class="stat-value">99.9%</span>
+                <span class="stat-trend trend-up">Stable</span>
+            </div>
+        </div>
+
+        <div class="content-sections">
+            <div class="section-box">
+                <h2>Performance Overview</h2>
+                <div style="height: 250px; background: rgba(255,255,255,0.02); border-radius: 15px; display: flex; align-items: flex-end; justify-content: space-around; padding: 20px;">
+                    <!-- Placeholder Chart Bars -->
+                    <div style="width: 8%; height: 60%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 80%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 45%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 90%; background: var(--accent-secondary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 70%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 30%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                    <div style="width: 8%; height: 55%; background: var(--accent-primary); border-radius: 5px 5px 0 0;"></div>
+                </div>
+            </div>
+            <div class="section-box">
+                <h2>Recent Activity</h2>
+                <div class="activity-item">
+                    <div class="activity-icon">🔔</div>
+                    <div class="activity-info">
+                        <h4>New deployment successful</h4>
+                        <p>v2.4.0 is now live on production.</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">👤</div>
+                    <div class="activity-info">
+                        <h4>New User Registered</h4>
+                        <p>Sarah Jenkins joined the platform.</p>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-icon">💰</div>
+                    <div class="activity-info">
+                        <h4>Payment Received</h4>
+                        <p>Invoice #8492 paid by Digital Flow.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 Nexus Core Technologies. Built with Pure Node.js.
+    </footer>
+</body>
+</html>

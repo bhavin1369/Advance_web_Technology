@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Update Student Information</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="form-container">
+      <h1>✏️ Update Student</h1>
+
+      <form action="/edit/<%= student.stu_id %>" method="POST">
+        <div class="form-group">
+          <label for="stu_name">Full Name</label>
+          <input
+            type="text"
+            id="stu_name"
+            name="stu_name"
+            value="<%= student.stu_name %>"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="stu_addr">Address</label>
+          <input
+            type="text"
+            id="stu_addr"
+            name="stu_addr"
+            value="<%= student.stu_addr %>"
+            required
+          />
+        </div>
+
+        <button type="submit">💾 Save Changes</button>
+      </form>
+
+      <div class="back-link">
+        <a href="/">← Back to Portal</a>
+      </div>
+    </div>
+  </body>
+</html>
